@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20221f">
+<title>絵画の間 — 謎解き</title>
+<style>
+:root{--ink:#292820;--muted:#756f60;--paper:#f3eedf;--paper2:#e9e1ce;--gold:#b69a5b;--green:#34483a;--red:#8c453b}
+*{box-sizing:border-box}
+body{margin:0;background:#20221f;color:var(--ink);font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;min-height:100vh}
+.page{max-width:760px;margin:0 auto;min-height:100vh;background:var(--paper);box-shadow:0 0 45px #0008}
+header{background:#292b26;color:#eee4cc;padding:22px 22px 16px;text-align:center;border-bottom:3px solid var(--gold)}
+.eyebrow{font:11px/1.5 Arial,sans-serif;letter-spacing:.24em;color:#c7b783}
+h1{font-size:clamp(23px,5vw,31px);font-weight:500;letter-spacing:.12em;margin:7px 0 3px}
+.sub{font-size:12px;color:#c9c1ad;letter-spacing:.08em}
+main{padding:20px clamp(16px,4vw,34px) 34px}
+.portrait-wrap{max-width:450px;margin:0 auto 18px;padding:9px;background:#d9ceb3;border:1px solid #b9a77f;box-shadow:0 5px 15px #4a402322}
+.portrait{height:205px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#9b805a 0 13%,transparent 14%),linear-gradient(110deg,#373b32,#777052 45%,#292b25);display:flex;align-items:center;justify-content:center}
+.portrait:before{content:"";position:absolute;width:110px;height:145px;top:22px;border-radius:48% 48% 38% 38%;background:linear-gradient(90deg,#594735,#b08e68 48%,#493a2d);box-shadow:0 0 0 9px #29271f,0 10px 25px #171812}
+.portrait:after{content:"";position:absolute;width:135px;height:95px;bottom:-28px;border-radius:50% 50% 0 0;background:linear-gradient(90deg,#242b29,#586056,#202521)}
+.face{position:absolute;z-index:1;top:77px;color:#211c17;font-size:13px;letter-spacing:18px;margin-left:16px}
+.portrait-label{position:absolute;z-index:2;bottom:8px;color:#e7d8b4;font:10px Arial,sans-serif;letter-spacing:.16em}
+.name{text-align:center;font-size:18px;letter-spacing:.12em;margin:0 0 3px}
+.role{text-align:center;color:var(--muted);font:11px Arial,sans-serif;letter-spacing:.12em;margin-bottom:20px}
+.progress-row{display:flex;justify-content:space-between;align-items:center;font:11px Arial,sans-serif;color:var(--muted);margin:0 0 7px}
+.track{height:5px;background:#d9d0bd;border-radius:8px;overflow:hidden;margin-bottom:20px}
+.fill{height:100%;width:0;background:var(--gold);transition:width .35s}
+.chat{display:flex;flex-direction:column;gap:11px;margin-bottom:20px}
+.bubble{max-width:91%;padding:13px 15px;border-radius:3px 13px 13px 13px;background:#fffdf7;border:1px solid #e4dcc9;line-height:1.8;font-size:14px;box-shadow:0 2px 5px #3c34200b;white-space:pre-wrap}
+.bubble.system{align-self:center;background:transparent;border:0;box-shadow:none;color:#817966;font:11px Arial,sans-serif;padding:3px}
+.bubble.player{align-self:flex-end;background:#e1e7d9;border-color:#d0d9c5;border-radius:13px 3px 13px 13px}
+.panel{background:#e9e1ce;border:1px solid #d8cdb5;padding:17px;margin-top:15px}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.qtag{font:10px Arial,sans-serif;letter-spacing:.15em;color:#746747}
+.qtitle{font-size:18px;margin:0 0 8px;font-weight:500}
+.qtext{font-size:14px;line-height:1.85;margin:0 0 13px}
+input{width:100%;border:1px solid #c9bea7;background:#fffdf8;padding:13px 12px;font:16px inherit;color:var(--ink);border-radius:2px;outline:none}
+input:focus{border-color:#8c7747;box-shadow:0 0 0 2px #b69a5b22}
+button{border:0;padding:12px 16px;font:13px Arial,sans-serif;letter-spacing:.08em;cursor:pointer;border-radius:2px}
+.primary{background:var(--green);color:#fff;width:100%;margin-top:9px}
+.secondary{background:transparent;border:1px solid #b8aa8d;color:#5d533f}
+button:disabled{opacity:.45;cursor:not-allowed}
+.feedback{min-height:26px;margin-top:10px;font-size:13px;line-height:1.7;color:var(--red)}
+.feedback.good{color:#3d6846}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.hint{font-size:12px;color:#70664f;line-height:1.7;margin-top:10px;padding:10px;border-left:2px solid var(--gold);background:#f4eedf}
+.hidden{display:none!important}
+.finish{text-align:center;padding:24px 10px}
+.seal{font-size:38px;color:#9a8046;margin-bottom:8px}
+.finish h2{font-size:25px;font-weight:500;letter-spacing:.12em}
+.finish p{font-size:14px;line-height:2}
+.destination{display:inline-block;background:#e4dac1;border:1px solid #c8b68e;padding:13px 18px;margin:10px 0;font-size:16px}
+footer{text-align:center;padding:15px;color:#9b927f;font:10px Arial,sans-serif;letter-spacing:.08em}
+@media(min-width:600px){.portrait{height:245px}.bubble{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><div class="eyebrow">THE MYSTERY OF THE GALLERY</div><h1>絵画の間</h1><div class="sub">ある肖像画からの依頼</div></header>
+<main>
+  <div class="portrait-wrap"><div class="portrait"><div class="face">●　●</div><div class="portrait-label">PORTRAIT No. 04</div></div></div>
+  <div class="name">？</div><div class="role">絵画の中の人物</div>
+  <div class="progress-row"><span id="progressText">対話のはじまり</span><span id="countText">0 / 4</span></div>
+  <div class="track"><div class="fill" id="progressFill"></div></div>
+  <section id="game">
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="bubble">あら、お人なんて珍しいわね。まあ貴方たちは譜面を探しているの。大変そうだこと。え？何か知っていることはないかって？そうねえ、手掛かりになりそうなものの場所は知っているのだけれどタダでは教えてあげられないわ。私の出すクイズに答えられたら教えて差し上げるわ。全部この建物に答えはあるから頑張って探してね！ネットなんかで調べないでよ！！</div>
+    </div>
+    <div class="panel" id="questionPanel">
+      <div class="qtop"><span class="qtag" id="qtag">QUESTION 01</span><span class="qtag">観察せよ</span></div>
+      <h2 class="qtitle" id="qtitle">最初の手がかり</h2>
+      <p class="qtext" id="qtext"></p>
+      <form id="answerForm">
+        <input id="answer" type="text" autocomplete="off" placeholder="答えを入力してください" aria-label="答え">
+        <button class="primary" type="submit">この答えを伝える</button>
+      </form>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="actions"><button class="secondary" id="hintBtn" type="button">ヒントを聞く</button><span class="qtag">ALBERTO'S CHALLENGE</span></div>
+      <div class="hint hidden" id="hintBox"></div>
+    </div>
+  </section>
+  <section class="finish hidden" id="finish">
+    <div class="seal">✦</div><div class="eyebrow">ALL CLUES FOUND</div>
+    <h2>見事だ！</h2>
+    <p>「正解よ！じゃあ約束通り手掛かりを教えてあげる。<br>手掛かりは<strong>音楽室の黒板裏</strong>にあったはずだわ。がんばってね！」</p>
+    <div class="destination">次のヒント：音楽室の黒板裏</div>
+    <p style="font-size:12px;color:#766e5c">ここまでの謎はすべて解けた。次の場所へ進もう。</p>
+    <button class="secondary" onclick="location.reload()">最初からやり直す</button>
+  </section>
+</main>
+<footer>AN INTERACTIVE PUZZLE · SAMPLE VERSION</footer>
+</div>
+<script>
+const questions = [
+ {title:"第1問",text:"最初の問題よ。ライトスカルプチャーっていう光でつくるアート作品があるみたいなんだけど、それの制作者は誰かしら？",answers:["ビル・パーカー","ビルパーカー"],hint:"そこから確かバスが見えたはずだわ。",ok:"正解よ。光と言えば、私は気持ちいい太陽の光が差し込むところで踊っているの！他の男女もお酒を飲んだり踊ったり楽しそうなのよ！"},
+ {title:"第2問",text:"さあ次の問題よ。この学校の校歌はいつできたかしら？",answers:["1935年","1935"],hint:"確か上の方の階にあったような気がするわね。",ok:"いい調子よ！というか、すごい昔からあるわね。まあ私の方が昔からいるけど。それなのに私たちの作品って広い空間の壁にあるだけなの！近くにお花もあったりするけど、貴方たちも知ってる通り冬とか寒いのよ。"},
+ {title:"第3問",text:"3問目よ。ブダペスト祝祭管弦楽団が来日公演をするらしいんだけど…、サントリーホールでの公演って何月何日の予定なのかしら？",answers:["2月22日","2/22"],hint:"ドアが近くだったかもね。",ok:"合ってるわ。私もとっても行きたいんだけどねー。貴方たちの音楽室での演奏を聞いてたら、クラシックハマっちゃったのよ。しかもマーラーの1番だってよ。かっこいい曲なのよねー"},
+ {title:"第4問",text:"さあ、最後の問題よ。私が描かれている作品の名前はなんでしょう？とっても長いんだけど頑張って答えてほしいわ！",answers:["ムーラン・ド・ラ・ギャレット","ムーランドラギャレット"],hint:"今までの私が喋った内容から私がどこにいるか当ててみて！",ok:"正解よ！じゃあ約束通り手掛かりを教えてあげる。手掛かりは音楽室の黒板裏にあったはずだわ。がんばってね！"}
+];
+let current=0;
+const $=id=>document.getElementById(id);
+function normalizeAnswer(s){return s.trim().replace(/[\s・]/g,"").toLowerCase();}
+function addBubble(text,who="portrait"){const el=document.createElement("div");el.className="bubble"+(who==="player"?" player":"");el.textContent=text;$("chat").appendChild(el);el.scrollIntoView({behavior:"smooth",block:"nearest"});}
+function render(){
+ const q=questions[current];
+ $("qtag").textContent=`QUESTION 0${current+1}`;
+ $("qtitle").textContent=q.title;
+ $("qtext").textContent=q.text;
+ $("answer").value="";
+ $("feedback").textContent="";
+ $("feedback").className="feedback";
+ $("hintBox").classList.add("hidden");
+ $("hintBox").textContent="";
+ $("hintBtn").disabled=false;
+ $("progressText").textContent=`第${current+1}問に挑戦中`;
+ $("countText").textContent=`${current} / 4`;
+ $("progressFill").style.width=(current/4*100)+"%";
+}
+$("answerForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const value=normalizeAnswer($("answer").value);
+ if(!value){$("feedback").textContent="答えを入力してくれたまえ。";return;}
+ addBubble($("answer").value.trim(),"player");
+ const q=questions[current];
+ if(q.answers.some(a=>normalizeAnswer(a)===value)){
+   $("feedback").textContent="正解！";
+   $("feedback").className="feedback good";
+   $("answer").disabled=true;
+   $("answerForm").querySelector("button").disabled=true;
+   $("hintBtn").disabled=true;
+   addBubble(q.ok);
+   setTimeout(()=>{
+     current++;
+     if(current>=questions.length){
+       $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+       $("progressText").textContent="すべての問いを解決";$("countText").textContent="4 / 4";$("progressFill").style.width="100%";
+     }else{
+       const sep=document.createElement("div");sep.className="bubble system";sep.textContent="— 次の問い —";$("chat").appendChild(sep);
+       render();
+       $("answer").disabled=false;$("answerForm").querySelector("button").disabled=false;
+     }
+   },950);
+ }else{
+   $("feedback").textContent="ちがうわね。ちゃんと建物内を探してみて！";
+   addBubble($("feedback").textContent);
+ }
+});
+$("hintBtn").addEventListener("click",()=>{
+ $("hintBox").textContent="「"+questions[current].hint+"」";
+ $("hintBox").classList.remove("hidden");
+ addBubble(questions[current].hint);
+ $("hintBtn").disabled=true;
+});
+render();
+</script>
+</body>
+</html>
